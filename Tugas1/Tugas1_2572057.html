@@ -1,0 +1,197 @@
+<!-- 2572057 - Kevin Gideon Tjhan Karaseran -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+    <title>Etalase - 2572057</title>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+    <style>
+
+        body {
+            margin: 0;
+            padding: 40px;
+            background-color: #ecf0f1;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+
+        h3 {
+            text-align: center;
+            font-size: 20px;
+            margin: 0;
+            font-weight: bold;
+        }
+
+        #btnTambah {
+            display: block;
+            margin: 20px auto 0 auto;
+            background-color: green;
+            color: white;
+            border: none;
+            width: 230px;
+            height: 55px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #btnTambah:hover {
+            background-color: darkgreen;
+        }
+
+        #empty-state {
+            text-align: center;
+            color: #7f8c8d;
+            font-style: italic;
+            font-size: 15px;
+            margin-top: 80px;
+        }
+
+        #etalase {
+            margin-top: 60px;
+            display: grid;
+            grid-template-columns: repeat(4, 220px);
+            gap: 20px;
+        }
+
+        .card {
+            background-color: white;
+            width: 220px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .card img {
+            width: 100%;
+            height: 150px;
+            object-fit: contain;
+        }
+
+        .judul {
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: black;
+            height: 40px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .harga {
+            text-align: center;
+            color: orange;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+
+        .btn-hapus {
+            width: 100%;
+            height: 45px;
+            background-color: red;
+            color: white;
+            border: none;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-hapus:hover {
+            background-color: darkred;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div>
+
+        <h3>Made by 2572057</h3>
+
+        <button id="btnTambah">
+            Tambah Produk Acak
+        </button>
+
+        <p id="empty-state">
+            Belum ada produk di etalase. Silakan tambah produk.
+        </p>
+
+        <div id="etalase"></div>
+
+    </div>
+
+    <script>
+
+        $(document).ready(function () {
+
+            $("#btnTambah").click(function () {
+
+                $("#btnTambah").text("Sedang memuat...");
+
+                var angkaAcak = Math.floor(Math.random() * 50) + 1;
+
+                $.get(
+                    "https://fakestoreapi.com/products/" + angkaAcak,
+
+                    function (data) {
+
+                        $("#btnTambah").text("Tambah Produk Acak");
+
+                        $("#empty-state").hide();
+
+                        var kartuProduk =
+
+                            `
+                            <div class="card">
+
+                                <img src="${data.image}">
+
+                                <div class="judul">
+                                    ${data.title}
+                                </div>
+
+                                <div class="harga">
+                                    $${data.price}
+                                </div>
+
+                                <button class="btn-hapus">
+                                    Hapus Produk
+                                </button>
+
+                            </div>
+                            `;
+
+                        $("#etalase").append(kartuProduk);
+
+                    }
+
+                );
+
+            });
+
+            $("#etalase").on("click", ".btn-hapus", function () {
+
+                $(this).parent().remove();
+
+                if ($(".card").length == 0) {
+
+                    $("#empty-state").show();
+
+                }
+
+            });
+
+        });
+
+    </script>
+
+</body>
+</html>
+

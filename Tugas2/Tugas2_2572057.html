@@ -1,0 +1,431 @@
+<!-- 2572057 - Kevin Gidoen Tjhan Karaseran -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculator – 2572057</title>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+  <style>
+   
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #1a1a2e;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .header h1 {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 1px;
+    }
+    .header p {
+      font-size: 0.85rem;
+      color: #aaaaaa;
+      margin-top: 4px;
+    }
+
+    #searchWrapper {
+      max-width: 600px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    #search-input {
+      flex: 1;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      border: none;
+      border-radius: 4px;
+      background: #2c2c3e;
+      color: #ffffff;
+      outline: none;
+    }
+    #search-input::placeholder {
+      color: #888;
+    }
+    #search-input:focus {
+      background: #33334a;
+    }
+
+    #btn-cari {
+      padding: 10px 22px;
+      background: #e50914;
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    #btn-cari:hover {
+      background: #b20710;
+    }
+
+    #suggestionBox {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 74px;
+      background: #2c2c3e;
+      border: 1px solid #444;
+      border-radius: 4px;
+      z-index: 100;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .suggestion-label {
+      font-size: 0.72rem;
+      color: #888;
+      padding: 8px 12px 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .suggestion-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      color: #ffffff;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .suggestion-item:hover {
+      background: #3a3a55;
+    }
+
+    .btn-del {
+      background: none;
+      border: none;
+      color: #aaa;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 0 4px;
+      line-height: 1;
+    }
+    .btn-del:hover {
+      color: #e50914;
+    }
+
+    .not-found-text {
+      padding: 10px 12px;
+      color: #888;
+      font-size: 0.88rem;
+      font-style: italic;
+    }
+
+    #resultArea {
+      max-width: 600px;
+      margin: 20px auto 0;
+      color: #ffffff;
+    }
+
+    #resultInfo {
+      font-size: 0.88rem;
+      color: #cccccc;
+      margin-bottom: 14px;
+    }
+    #resultInfo span {
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    #movieGrid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .movie-card {
+      background: #2c2c3e;
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .movie-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .movie-poster {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      display: block;
+      background: #1a1a2e;
+    }
+
+    .poster-placeholder {
+      width: 100%;
+      height: 180px;
+      background: #3a3a55;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .poster-placeholder svg {
+      width: 48px;
+      height: 48px;
+      fill: #e50914;
+      opacity: 0.8;
+    }
+
+    .movie-info {
+      padding: 10px;
+    }
+    .movie-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .movie-year {
+      font-size: 0.78rem;
+      color: #999;
+      margin-bottom: 6px;
+    }
+    .movie-genre {
+      display: inline-block;
+      font-size: 0.72rem;
+      background: #555;
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>MovieSearch</h1>
+    <p>Cari film favorit kamu</p>
+  </div>
+
+  <div id="searchWrapper">
+
+    <div class="search-row">
+      <input type="text" id="search-input" placeholder="Cari judul film..." autocomplete="off"/>
+      <button id="btn-cari">Cari</button>
+    </div>
+
+    <div id="suggestionBox"></div>
+
+  </div>
+
+  <div id="resultArea">
+    <p id="resultInfo"></p>
+    <div id="movieGrid"></div>
+  </div>
+
+  <script>
+    var suggestions = [
+      'Apple', 'Banana', 'Cherry', 'Durian',
+      'Elderberry', 'Fig', 'Grape', 'Honeydew'
+    ];
+
+    var recentSearch = [];
+
+   
+    function renderSuggestions(query) {
+     
+      $('#suggestionBox').empty();
+
+      if (query === '') {
+     
+        if (recentSearch.length === 0) return;
+
+        $('<div class="suggestion-label">Pencarian terkini</div>').appendTo('#suggestionBox');
+
+        $.each(recentSearch, function(index, item) {
+          var $item = $('<div class="suggestion-item"></div>');
+          var $text = $('<span></span>').text(item);
+          var $del  = $('<button class="btn-del" title="Hapus">&times;</button>')
+                        .attr('data-index', index);
+
+          $item.append($text).append($del);
+          $item.appendTo('#suggestionBox');
+        });
+
+      } else {
+       
+        var matched = suggestions.filter(function(s) {
+          return s.toLowerCase().indexOf(query.toLowerCase()) !== -1;
+        });
+
+        if (matched.length === 0) {
+          $('<div class="not-found-text">Film tidak ditemukan</div>').appendTo('#suggestionBox');
+          return;
+        }
+
+        $.each(matched, function(i, item) {
+          var $item = $('<div class="suggestion-item"></div>').text(item);
+          $item.appendTo('#suggestionBox');
+        });
+      }
+    }
+
+    
+    var movieDatabase = [
+      { title: 'Barbie',          year: 2023, genre: 'Komedi',  poster: '' },
+      { title: 'Oppenheimer',     year: 2023, genre: 'Drama',   poster: '' },
+      { title: 'Avatar',          year: 2009, genre: 'Sci-Fi',  poster: '' },
+      { title: 'Avengers',        year: 2012, genre: 'Action',  poster: '' },
+      { title: 'Interstellar',    year: 2014, genre: 'Sci-Fi',  poster: '' },
+      { title: 'The Dark Knight', year: 2008, genre: 'Action',  poster: '' },
+      { title: 'Inception',       year: 2010, genre: 'Thriller',poster: '' },
+      { title: 'Titanic',         year: 1997, genre: 'Romance', poster: '' },
+      { title: 'Apple Cart',      year: 2021, genre: 'Drama',   poster: '' },
+      { title: 'Banana Split',    year: 2018, genre: 'Komedi',  poster: '' },
+      { title: 'Cherry',          year: 2021, genre: 'Drama',   poster: '' },
+      { title: 'Durian Lover',    year: 2020, genre: 'Komedi',  poster: '' },
+      { title: 'Elderberry Days', year: 2022, genre: 'Drama',   poster: '' },
+      { title: 'Fig Tree',        year: 2017, genre: 'Drama',   poster: '' },
+      { title: 'Grape Escape',    year: 2019, genre: 'Action',  poster: '' },
+      { title: 'Honeydew',        year: 2021, genre: 'Horror',  poster: '' },
+    ];
+
+    function searchMovies(query) {
+      return movieDatabase.filter(function(m) {
+        return m.title.toLowerCase().indexOf(query.toLowerCase()) !== -1;
+      });
+    }
+
+    function renderMovies(results, query) {
+      $('#movieGrid').empty();
+      $('#resultInfo').empty();
+
+      if (results.length === 0) {
+       
+        return;
+      }
+
+      var infoHtml = 'Menampilkan <span>' + results.length + ' film</span> untuk "<span>' + $('<span>').text(query).html() + '</span>"';
+      $('#resultInfo').html(infoHtml);
+
+      $.each(results, function(i, movie) {
+        var $card = $('<div class="movie-card"></div>');
+
+        
+        if (movie.poster && movie.poster !== '') {
+          var $img = $('<img class="movie-poster" alt="poster"/>').attr('src', movie.poster);
+          $card.append($img);
+        } else {
+          var $placeholder = $('<div class="poster-placeholder"></div>');
+          $placeholder.html(
+            '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">' +
+            '<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5' +
+            ' 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81' +
+            ' 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86' +
+            '-8.55 11.54L12 21.35z"/>' +
+            '</svg>'
+          );
+          $card.append($placeholder);
+        }
+
+       
+        var $info  = $('<div class="movie-info"></div>');
+        var $title = $('<div class="movie-title"></div>').text(movie.title);
+        var $year  = $('<div class="movie-year"></div>').text(movie.year);
+        var $genre = $('<span class="movie-genre"></span>').text(movie.genre);
+
+        $info.append($title).append($year).append($genre);
+        $card.append($info);
+        $('#movieGrid').append($card);
+      });
+    }
+
+    $(document).ready(function() {
+
+    
+      $('#search-input').on('input', function() {
+        var query = $.trim($(this).val());
+        renderSuggestions(query);
+        $('#suggestionBox').show();
+      });
+
+     
+      $('#search-input').on('keypress', function(e) {
+        if (e.which === 13) {
+          var query = $.trim($(this).val());
+          if (query !== '') {
+            if (suggestions.indexOf(query) === -1) suggestions.push(query);
+            if (recentSearch.indexOf(query) === -1) recentSearch.unshift(query);
+            $('#suggestionBox').hide();
+
+         
+            var results = searchMovies(query);
+            renderMovies(results, query);
+
+            $(this).val('');
+          }
+        }
+      });
+
+     
+      $('#btn-cari').on('click', function() {
+        var query = $.trim($('#search-input').val());
+        if (query !== '') {
+          if (suggestions.indexOf(query) === -1) suggestions.push(query);
+          if (recentSearch.indexOf(query) === -1) recentSearch.unshift(query);
+          $('#suggestionBox').hide();
+
+          var results = searchMovies(query);
+          renderMovies(results, query);
+        }
+      });
+
+      $('#suggestionBox').on('click', '.suggestion-item', function() {
+        var text = $(this).find('span').first().text() || $(this).text();
+        text = $.trim(text);
+        if (text !== '') {
+          $('#search-input').val(text);
+          $('#suggestionBox').hide();
+
+          var results = searchMovies(text);
+          renderMovies(results, text);
+        }
+      });
+
+      $(document).on('click', function(event) {
+        var isInside = $(event.target).closest('#searchWrapper').length > 0;
+        if (!isInside) {
+          $('#suggestionBox').hide();
+        }
+      });
+
+      $('#suggestionBox').on('click', '.btn-del', function(e) {
+        e.stopPropagation(); 
+        var index = parseInt($(this).data('index'));
+        recentSearch.splice(index, 1);
+        renderSuggestions('');
+      });
+
+    });
+  </script>
+
+</body>
+</html>
